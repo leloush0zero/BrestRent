@@ -1,0 +1,16 @@
+name: check-site
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Проверка сайта
+        run: |
+          URL="https://www.city-brest.gov.by/ru/jilje-komm-isp-ru/"
+          echo "--- curl по умолчанию ---"
+          curl -4 -m 40 -s -o /dev/null -w "%{http_code} %{time_total}s\n" "$URL" || echo "FAILED (default)"
+          echo "--- curl с браузерным User-Agent ---"
+          curl -4 -m 40 -s -o /dev/null -w "%{http_code} %{time_total}s\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" "$URL" || echo "FAILED (browser UA)"
+          echo "--- Telegram ---"
+          curl -4 -m 20 -s -o /dev/null -w "%{http_code}\n" https://api.telegram.org || echo "FAILED (telegram)"
